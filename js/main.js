@@ -8,24 +8,10 @@
     });
   }
 
-  var dropBtn = document.querySelector(".nav-drop-btn");
   var drop = document.querySelector(".nav-drop");
-  if (dropBtn && drop) {
-    dropBtn.addEventListener("click", function () {
-      var open = drop.classList.toggle("open");
-      dropBtn.setAttribute("aria-expanded", open ? "true" : "false");
-    });
-    document.addEventListener("click", function (event) {
-      if (!drop.contains(event.target)) {
-        drop.classList.remove("open");
-        dropBtn.setAttribute("aria-expanded", "false");
-      }
-    });
+  if (drop) {
     document.addEventListener("keydown", function (event) {
-      if (event.key === "Escape") {
-        drop.classList.remove("open");
-        dropBtn.setAttribute("aria-expanded", "false");
-      }
+      if (event.key === "Escape") drop.classList.remove("open");
     });
   }
 
@@ -127,7 +113,7 @@
 
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   var popQuery = window.matchMedia("(max-width: 700px), (hover: none)");
-  var popItems = document.querySelectorAll(".service-card, .grid-3 > .card, .gallery-item, .clean-line");
+  var popItems = document.querySelectorAll(".service-card, .grid-3 > .card, .grid-2 > .card, .gallery-item");
   if (popItems.length && "IntersectionObserver" in window && !reduceMotion.matches) {
     var popWatch = new IntersectionObserver(function (entries) {
       if (!popQuery.matches) return;
