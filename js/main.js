@@ -125,6 +125,30 @@
     window.addEventListener("load", settleHash);
   }
 
+  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  var popQuery = window.matchMedia("(max-width: 700px), (hover: none)");
+  var popItems = document.querySelectorAll(".service-card, .grid-3 > .card, .gallery-item, .clean-line");
+  if (popItems.length && "IntersectionObserver" in window && !reduceMotion.matches) {
+    var popWatch = new IntersectionObserver(function (entries) {
+      if (!popQuery.matches) return;
+      entries.forEach(function (entry) {
+        var item = entry.target;
+        if (entry.isIntersecting) {
+          var order = Number(item.getAttribute("data-pop-order") || "0");
+          item.style.transitionDelay = (order % 3) * 70 + "ms";
+          item.classList.add("is-popped");
+        } else {
+          item.style.transitionDelay = "0ms";
+          item.classList.remove("is-popped");
+        }
+      });
+    }, { rootMargin: "-38% 0px -38% 0px", threshold: 0 });
+    popItems.forEach(function (item, index) {
+      item.setAttribute("data-pop-order", String(index));
+      popWatch.observe(item);
+    });
+  }
+
   var form = document.querySelector("#quote-form");
   if (!form) return;
   var status = form.querySelector(".form-status");
