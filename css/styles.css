@@ -342,6 +342,13 @@ details p { margin: 8px 0 0; color: var(--muted); }
 .site-footer a { color: white; }
 .footer-grid { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 20px; }
 .site-footer h2 { font-size: 1rem; margin: 0 0 8px; }
+.footer-logo { margin: 0 0 10px; }
+.footer-logo img {
+  height: 48px;
+  width: auto;
+  border-radius: 10px;
+  background: #000000;
+}
 .site-footer ul { list-style: none; padding: 0; margin: 0; }
 .site-footer li { margin: 4px 0; }
 .fine { margin-top: 18px; font-size: 0.85rem; }
@@ -603,6 +610,7 @@ details p { margin: 8px 0 0; color: var(--muted); }
   html { scroll-behavior: auto; }
   .hero-media img,
   .hero-copy > *,
+  .wa-float,
   .btn-call, .btn-light, .service-card, .service-card img, .gallery-item, .page-gallery .ba {
     animation: none;
     transition: none;
@@ -626,7 +634,7 @@ details p { margin: 8px 0 0; color: var(--muted); }
   .final-cta { padding: 28px 0; }
 }
 
-.page-home .hero-media img { object-position: 50% 58%; }
+.page-home .hero-media img { object-position: 62% 48%; }
 .service-hero { min-height: min(72vh, 620px); }
 .service-hero .hero-media img { object-position: center 40%; }
 .service-hero h1 { font-size: clamp(2rem, 4.4vw, 3.4rem); }
@@ -815,12 +823,32 @@ details p { margin: 8px 0 0; color: var(--muted); }
   display: grid;
   place-items: center;
   background: #25d366;
-  box-shadow: 0 10px 24px rgba(7, 11, 20, 0.28);
+  box-shadow:
+    0 0 0 6px rgba(37, 211, 102, 0.2),
+    0 0 18px 4px rgba(37, 211, 102, 0.32),
+    0 10px 24px rgba(7, 11, 20, 0.28);
   text-decoration: none;
 }
 .wa-float svg { width: 32px; height: 32px; display: block; }
 .wa-float:hover { background: #1ebe5d; }
 .wa-float:focus-visible { outline: 3px solid #ffffff; outline-offset: 3px; }
+@media (prefers-reduced-motion: no-preference) {
+  .wa-float { animation: wa-glow 3.8s ease-in-out infinite; }
+}
+@keyframes wa-glow {
+  0%, 100% {
+    box-shadow:
+      0 0 0 5px rgba(37, 211, 102, 0.16),
+      0 0 16px 3px rgba(37, 211, 102, 0.26),
+      0 10px 24px rgba(7, 11, 20, 0.28);
+  }
+  50% {
+    box-shadow:
+      0 0 0 8px rgba(37, 211, 102, 0.26),
+      0 0 22px 6px rgba(37, 211, 102, 0.38),
+      0 10px 24px rgba(7, 11, 20, 0.28);
+  }
+}
 
 .service-card,
 .card:not(.service-card),
