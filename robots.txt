@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://www.clean-serene.com/sitemap.xml
