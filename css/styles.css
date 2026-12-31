@@ -825,6 +825,8 @@ details p { margin: 8px 0 0; color: var(--muted); }
   .pair-grid { grid-template-columns: 1fr; }
 }
 .gallery-cta { margin: 28px 0 8px; display: flex; flex-wrap: wrap; gap: 12px; }
+.home-trust-photo { max-width: 420px; margin: 0; }
+.home-trust-photo img { width: 100%; height: auto; border-radius: 16px; }
 .lightbox {
   width: min(920px, calc(100% - 24px));
   border: 0;
