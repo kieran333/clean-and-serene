@@ -8,6 +8,13 @@
     });
   }
 
+  var drop = document.querySelector(".nav-drop");
+  if (drop) {
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape") drop.classList.remove("open");
+    });
+  }
+
   function initSlider(slider) {
     if (slider.dataset.ready) return;
     var range = slider.querySelector(".ba-range");
@@ -23,7 +30,19 @@
     range.addEventListener("input", function () { setPos(range.value); });
     setPos(range.value);
   }
-  document.querySelectorAll("[data-ba]").forEach(initSlider);
+  var sliders = document.querySelectorAll("[data-ba]");
+  if (sliders.length && "IntersectionObserver" in window) {
+    var sliderWatch = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        initSlider(entry.target);
+        sliderWatch.unobserve(entry.target);
+      });
+    }, { rootMargin: "200px 0px" });
+    sliders.forEach(function (slider) { sliderWatch.observe(slider); });
+  } else {
+    sliders.forEach(initSlider);
+  }
 
   var lightbox = document.querySelector("#lightbox");
   if (lightbox) {
@@ -33,7 +52,7 @@
       button.addEventListener("click", function () {
         var img = button.querySelector("img");
         if (!img) return;
-        lightImg.src = img.getAttribute("src") || img.currentSrc || img.src;
+        lightImg.src = img.currentSrc || img.src;
         lightImg.alt = img.alt;
         lightCap.textContent = button.getAttribute("data-caption") || img.alt;
         lightbox.showModal();
@@ -44,45 +63,140 @@
     });
   }
 
+  var thanks = document.querySelector("#thanks");
+  if (thanks && window.location.hash === "#thanks") {
+    thanks.hidden = false;
+  }
+
+  function settleHash() {
+    var id = window.location.hash.slice(1);
+    var target = id && document.getElementById(id);
+    if (!target) return;
+    var root = document.documentElement;
+    var previous = root.style.scrollBehavior;
+    root.style.scrollBehavior = "auto";
+    var tries = 0;
+    function tick() {
+      target.scrollIntoView({ behavior: "auto", block: "start" });
+      var top = target.getBoundingClientRect().top;
+      if (top < 100 || top > 140) window.scrollBy(0, top - 112);
+      tries += 1;
+      if (tries < 16) {
+        window.setTimeout(tick, 50);
+      } else {
+        root.style.scrollBehavior = previous;
+      }
+    }
+    window.setTimeout(tick, 20);
+  }
+  document.addEventListener("click", function (event) {
+    var link = event.target.closest("a[href*='#']");
+    if (!link) return;
+    var href = link.getAttribute("href") || "";
+    var hashAt = href.indexOf("#");
+    if (hashAt === -1) return;
+    var path = href.slice(0, hashAt);
+    var id = href.slice(hashAt + 1);
+    if (!id) return;
+    var samePage = !path || path === "index.html" || path === "./index.html" || path === window.location.pathname;
+    if (!samePage || !document.getElementById(id)) return;
+    event.preventDefault();
+    if (window.location.hash !== "#" + id) {
+      history.pushState(null, "", "#" + id);
+    }
+    settleHash();
+  });
+  window.addEventListener("hashchange", settleHash);
+  if (window.location.hash) {
+    window.addEventListener("load", settleHash);
+  }
+
+  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  var popQuery = window.matchMedia("(max-width: 700px), (hover: none)");
+  var popItems = document.querySelectorAll(".service-card, .grid-3 > .card, .grid-2 > .card, .gallery-item");
+  if (popItems.length && "IntersectionObserver" in window && !reduceMotion.matches) {
+    var popWatch = new IntersectionObserver(function (entries) {
+      if (!popQuery.matches) return;
+      entries.forEach(function (entry) {
+        var item = entry.target;
+        if (entry.isIntersecting) {
+          var order = Number(item.getAttribute("data-pop-order") || "0");
+          item.style.transitionDelay = (order % 3) * 70 + "ms";
+          item.classList.add("is-popped");
+        } else {
+          item.style.transitionDelay = "0ms";
+          item.classList.remove("is-popped");
+        }
+      });
+    }, { rootMargin: "-38% 0px -38% 0px", threshold: 0 });
+    popItems.forEach(function (item, index) {
+      item.setAttribute("data-pop-order", String(index));
+      popWatch.observe(item);
+    });
+  }
+
   var form = document.querySelector("#quote-form");
   if (!form) return;
   var status = form.querySelector(".form-status");
+  var next = form.querySelector("[name='_next']");
+  if (next) {
+    next.value = window.location.origin + window.location.pathname + "#thanks";
+  }
 
   form.addEventListener("submit", function (event) {
-    event.preventDefault();
-    if (form.querySelector("[name='_honey']") && form.querySelector("[name='_honey']").value) return;
+    if (form.querySelector("[name='_honey']").value) {
+      event.preventDefault();
+      return;
+    }
 
-    var name = form.name.value.trim();
-    var phone = form.phone.value.trim();
-    var email = form.email.value.trim();
+    var multipart = form.getAttribute("enctype") === "multipart/form-data";
     var service = form.service.value;
-    var area = form.area.value.trim();
-    var message = form.message.value.trim();
-    var photo = form.photo && form.photo.files && form.photo.files[0];
-
-    if (!name || !phone || !email || !service || !area) {
+    var missing = !form.name.value.trim() || !form.phone.value.trim() || !form.email.value.trim() || !service || !form.area.value.trim();
+    if (missing) {
+      event.preventDefault();
       status.textContent = "Please fill in your name, phone, email, what you need, and area or Eircode.";
       status.className = "form-status err";
       return;
     }
 
-    var body = [
-      "Name: " + name,
-      "Phone: " + phone,
-      "Email: " + email,
-      "Service: " + service,
-      "Area or Eircode: " + area,
-      "Message: " + (message || "(none)"),
-      photo ? "Photo selected: " + photo.name + " (please attach this photo in the email)" : "Photo: none"
-    ].join("\n");
+    if (multipart) {
+      status.textContent = "Sending your quote request...";
+      status.className = "form-status";
+      return;
+    }
 
-    // TODO: replace this mailto fallback with a form endpoint that can accept photo uploads.
-    var mailto = "mailto:[EMAIL]?subject=" + encodeURIComponent("Clean & Serene quote request") +
-      "&body=" + encodeURIComponent(body);
-    status.textContent = photo
-      ? "Opening your email app. Please attach the photo before sending. TODO: connect a form backend so photos can upload automatically."
-      : "Opening your email app with the quote request. TODO: replace [EMAIL] and connect a form backend.";
-    status.className = "form-status ok";
-    window.location.href = mailto;
+    event.preventDefault();
+    var data = {
+      name: form.name.value.trim(),
+      phone: form.phone.value.trim(),
+      email: form.email.value.trim(),
+      service: service,
+      area: form.area.value.trim(),
+      message: form.message.value.trim(),
+      Source: "CleanSerene",
+      _subject: "Clean & Serene quote request"
+    };
+
+    status.textContent = "Sending your quote request...";
+    status.className = "form-status";
+
+    fetch("https://formsubmit.co/ajax/kieran@teamkmresults.com", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify(data)
+    })
+      .then(function (res) {
+        if (!res.ok) throw new Error("Request failed");
+        return res.json();
+      })
+      .then(function () {
+        form.reset();
+        status.textContent = "Thank you. Your quote request has been sent. We will be in touch shortly.";
+        status.className = "form-status ok";
+      })
+      .catch(function () {
+        status.textContent = "Sorry, the form could not be sent. Please call 085 188 8698 or message us on WhatsApp.";
+        status.className = "form-status err";
+      });
   });
 })();
