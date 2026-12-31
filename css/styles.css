@@ -777,13 +777,30 @@ details p { margin: 8px 0 0; color: var(--muted); }
 .gallery-open img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 12px; }
 .gallery-render { align-items: start; }
 @media (max-width: 700px), (hover: none) {
-  .gallery-render { margin-top: 36px; }
+  .gallery-render,
+  .gallery-power,
+  .gallery-natural { margin-top: 36px; }
 }
 .gallery-item.gallery-full img,
 .gallery-item.gallery-full .gallery-open img {
   aspect-ratio: auto;
   height: auto;
   object-fit: contain;
+}
+.gallery-power,
+.gallery-natural { align-items: start; }
+.gallery-pair,
+.gallery-wide { grid-column: 1 / -1; }
+.pair-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.pair-shot { position: relative; margin: 0; }
+.pair-shot .gallery-open img,
+.pair-shot img { border-radius: 12px; }
+@media (max-width: 700px) {
+  .pair-grid { grid-template-columns: 1fr; }
 }
 .gallery-cta { margin: 28px 0 8px; display: flex; flex-wrap: wrap; gap: 12px; }
 .lightbox {
