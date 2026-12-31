@@ -668,6 +668,28 @@ details p { margin: 8px 0 0; color: var(--muted); }
   border-radius: 999px;
   padding: 6px 12px;
 }
+@media (max-width: 900px) {
+  .nav .nav-quote {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 44px;
+    margin-top: 4px;
+    padding: 10px 16px;
+    border: 0;
+    border-radius: 999px;
+    background: #0070d8;
+    color: #ffffff;
+    font-weight: 700;
+    text-align: center;
+  }
+  .nav .nav-quote:hover,
+  .nav .nav-quote:focus-visible {
+    background: #005bb8;
+    color: #ffffff;
+  }
+}
 
 .ba-grid {
   display: grid;

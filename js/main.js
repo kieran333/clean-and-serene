@@ -1,12 +1,26 @@
 (function () {
   var toggle = document.querySelector(".nav-toggle");
   var nav = document.querySelector("#site-nav");
+  function closeNav() {
+    if (!toggle || !nav) return;
+    nav.classList.remove("open");
+    toggle.setAttribute("aria-expanded", "false");
+    document.body.classList.remove("nav-open");
+    if (document.body.style.overflow === "hidden") document.body.style.overflow = "";
+    if (document.documentElement.style.overflow === "hidden") document.documentElement.style.overflow = "";
+  }
   if (toggle && nav) {
     toggle.addEventListener("click", function () {
       var open = nav.classList.toggle("open");
       toggle.setAttribute("aria-expanded", open ? "true" : "false");
     });
+    nav.addEventListener("click", function (event) {
+      var link = event.target.closest("a");
+      if (!link || !nav.contains(link)) return;
+      closeNav();
+    });
   }
+  window.addEventListener("pageshow", closeNav);
 
   var drop = document.querySelector(".nav-drop");
   if (drop) {
